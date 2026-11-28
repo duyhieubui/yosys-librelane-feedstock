@@ -8,8 +8,9 @@ source:
   sha256: 731c5c6f717b988153d0149f4c98059bd96e3bbca9704f52646ab7da97ea42aa
   patches:
     - fix-linux-perf-unistd.patch
+    - pyosys-use-conda-compiler.patch
 build:
-  number: 0
+  number: 1
   skip: not (linux and x86_64)
 requirements:
   build:
