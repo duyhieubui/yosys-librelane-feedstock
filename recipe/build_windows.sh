@@ -7,6 +7,18 @@ site_packages=$(cygpath -am "$SP_DIR")
 python=$(cygpath -am "$PYTHON")
 python_prefix=$(cygpath -am "$PREFIX")
 python_tag=$("$python" -c 'import sys; print(f"{sys.version_info.major}{sys.version_info.minor}")')
+python_include=$("$python" -c 'import pathlib, sysconfig; print(pathlib.Path(sysconfig.get_path("include")).as_posix())' | tr -d '\r')
+pybind11_include=$("$python" -c 'import pathlib, pybind11; print(pathlib.Path(pybind11.get_include()).as_posix())' | tr -d '\r')
+python_tag=${python_tag%$'\r'}
+python_lib=
+for libdir in "$python_prefix/libs" "$python_prefix/lib" "$library/lib"; do
+    if [[ -f "$libdir/python$python_tag.lib" ]]; then
+        python_lib="$libdir/python$python_tag.lib"
+        break
+    fi
+done
+test -n "$python_lib"
+test -f "$python_include/Python.h"
 
 tools=$PWD/conda-build-tools
 mkdir -p "$tools"
@@ -18,9 +30,9 @@ tools_win=$(cygpath -am "$tools")
 # Windows CPython does not include python-config. Use its installed import lib.
 cat > "$tools/python-config" <<EOF
 case "\$1" in
-  --includes) echo -I"$python_prefix/include" ;;
-  --ldflags) echo -L"$python_prefix/libs" ;;
-  --libs) echo "$python_prefix/libs/python$python_tag.lib" ;;
+  --includes) echo -I"$python_include" ;;
+  --ldflags) echo ;;
+  --libs) echo "$python_lib" ;;
   *) exit 1 ;;
 esac
 EOF
@@ -39,7 +51,7 @@ PYTHON_CONFIG := bash $tools_win/python-config
 PYTHON_CONFIG_FOR_EXE := \$(PYTHON_CONFIG)
 PYTHON_CONFIG_EMBED_AVAILABLE := 0
 PYTHON_DESTDIR := $site_packages
-PYBIND11_INCLUDE := $library/include
+PYBIND11_INCLUDE := $pybind11_include
 PYTHON := ../../python.exe
 TCL_INCLUDE := $library/include
 TCL_LIBS := $library/lib/tcl86t.lib

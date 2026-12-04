@@ -12,7 +12,7 @@ source:
     - if: win
       then: pyosys-windows.patch
 build:
-  number: 2
+  number: 3
   skip: not (x86_64 and (linux or win))
 requirements:
   build:
