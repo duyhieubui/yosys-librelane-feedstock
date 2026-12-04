@@ -13,6 +13,6 @@ else:
     env = dict(os.environ, EXPECTED_PYTHON=sys.version.split()[0])
     subprocess.run(["yosys", "-Q", "-y", str(Path(__file__).resolve())], env=env, check=True)
     result = subprocess.run(["yosys-smtbmc", "--help"], check=True, capture_output=True, text=True)
-    assert "yosys-smtbmc [options]" in result.stdout, result.stdout + result.stderr
+    assert "--presat" in result.stdout and "<yosys_smt2_output>" in result.stdout, result.stdout + result.stderr
     result = subprocess.run(["yosys-witness", "--help"], check=True, capture_output=True, text=True)
     assert "Commands:" in result.stdout, result.stdout + result.stderr
