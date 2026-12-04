@@ -1,0 +1,37 @@
+--- a/Makefile
++++ b/Makefile
+@@ -762,12 +762,18 @@
+ 
+ $(PROGRAM_PREFIX)yosys$(EXE): $(OBJS)
++ifeq ($(OS), MINGW)
++	$(file >$@.rsp,$(OBJS))
++	$(P) $(CXX) -o $@ $(EXE_LINKFLAGS) $(LINKFLAGS) @$@.rsp $(EXE_LIBS) $(LIBS) $(LIBS_VERIFIC)
++else
+ 	$(P) $(CXX) -o $(PROGRAM_PREFIX)yosys$(EXE) $(EXE_LINKFLAGS) $(LINKFLAGS) $(OBJS) $(EXE_LIBS) $(LIBS) $(LIBS_VERIFIC)
++endif
+ 
+ libyosys.so: $(filter-out kernel/driver.o,$(OBJS))
+ ifeq ($(OS), Darwin)
+ 	$(P) $(CXX) -o libyosys.so -shared -undefined dynamic_lookup -Wl,-install_name,libyosys.so $(LINKFLAGS) $^ $(LIBS) $(LIBS_VERIFIC)
+ else ifeq ($(OS), MINGW)
+-	$(P) $(CXX) -o libyosys.so -shared $(LINKFLAGS) $^ $(LIBS) $(LIBS_VERIFIC)
++	$(file >$@.rsp,$^)
++	$(P) $(CXX) -o $@ -shared $(LINKFLAGS) @$@.rsp $(LIBS) $(LIBS_VERIFIC)
+ else
+ 	$(P) $(CXX) -o libyosys.so -shared -Wl,-soname,libyosys.so $(LINKFLAGS) $^ $(LIBS) $(LIBS_VERIFIC)
+ endif
+--- a/abc/Makefile
++++ b/abc/Makefile
+@@ -225,7 +225,12 @@
+ 
+ $(PROG): $(OBJ)
+ 	@echo "$(MSG_PREFIX)\`\` Building binary:" $(notdir $@)
++ifeq ($(OS), MINGW)
++	$(file >$@.rsp,$^)
++	$(VERBOSE)$(LD) -o $@ @$@.rsp $(LDFLAGS) $(LIBS)
++else
+ 	$(VERBOSE)$(LD) -o $@ $^ $(LDFLAGS) $(LIBS)
++endif
+ 
+ lib$(PROG).a: $(LIBOBJ)
+ 	@echo "$(MSG_PREFIX)\`\` Linking:" $(notdir $@)

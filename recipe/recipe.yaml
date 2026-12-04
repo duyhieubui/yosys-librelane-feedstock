@@ -10,9 +10,11 @@ source:
     - fix-linux-perf-unistd.patch
     - pyosys-use-conda-compiler.patch
     - if: win
-      then: pyosys-windows.patch
+      then:
+        - pyosys-windows.patch
+        - windows-link-response.patch
 build:
-  number: 3
+  number: 4
   skip: not (x86_64 and (linux or win))
 requirements:
   build:

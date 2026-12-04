@@ -59,7 +59,7 @@ EOF
 
 export CXXFLAGS="-I$library/include -I$build_library/share/winflexbison -Wa,-mbig-obj"
 export LINKFLAGS="-L$tools_win -L$library/lib"
-make -j"${CPU_COUNT:-2}" CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ \
+make -j"${CPU_COUNT:-2}" OS=MINGW CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++ \
     LD=x86_64-w64-mingw32-g++ AR=x86_64-w64-mingw32-ar BISON=win_bison.exe \
     OPT_LEVEL=-O2 install
 
