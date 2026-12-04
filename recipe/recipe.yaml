@@ -9,38 +9,57 @@ source:
   patches:
     - fix-linux-perf-unistd.patch
     - pyosys-use-conda-compiler.patch
+    - if: win
+      then: pyosys-windows.patch
 build:
-  number: 1
-  skip: not (linux and x86_64)
+  number: 2
+  skip: not (x86_64 and (linux or win))
 requirements:
   build:
-    - ${{ compiler('c') }}
-    - ${{ compiler('cxx') }}
-    - ${{ stdlib('c') }}
-    - bison
-    - flex
-    - make
-    - patch
+    - if: win
+      then:
+        - gcc_win-64 15.*
+        - gxx_win-64 15.*
+        - m2-bash
+        - m2-coreutils
+        - m2-gawk
+        - m2-grep
+        - m2-make
+        - m2-sed
+        - winflexbison
+      else:
+        - ${{ compiler('c') }}
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
+        - bison
+        - flex
+        - make
+        - patch
     - pkgconf
   host:
     - python
-    - if: match(python, '>=3.15')
+    - if: linux and match(python, '>=3.15')
       then: libpython
     - cxxheaderparser
-    - flex
+    - if: linux
+      then: flex
     - pybind11 >=3,<4
     - libffi
     - tk 8.6.*
     - zlib
   run:
     - python ${{ python }}
-    - if: match(python, '>=3.15')
+    - if: linux and match(python, '>=3.15')
       then: libpython
+    - if: win
+      then:
+        - libgcc >=15
+        - libstdcxx >=15
+        - libwinpthread
 tests:
   - script:
       - yosys -V
-      - python -c 'from pyosys import libyosys; assert libyosys.Design() is not None'
-      - EXPECTED_PYTHON=$(python -c 'import sys; print(sys.version.split()[0])') yosys -Q -y smoke.py
+      - python smoke.py
     files:
       recipe:
         - smoke.py

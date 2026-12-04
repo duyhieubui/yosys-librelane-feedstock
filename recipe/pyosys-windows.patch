@@ -1,0 +1,38 @@
+--- a/Makefile
++++ b/Makefile
+@@ -766,6 +766,8 @@
+ libyosys.so: $(filter-out kernel/driver.o,$(OBJS))
+ ifeq ($(OS), Darwin)
+ 	$(P) $(CXX) -o libyosys.so -shared -undefined dynamic_lookup -Wl,-install_name,libyosys.so $(LINKFLAGS) $^ $(LIBS) $(LIBS_VERIFIC)
++else ifeq ($(OS), MINGW)
++	$(P) $(CXX) -o libyosys.so -shared $(LINKFLAGS) $^ $(LIBS) $(LIBS_VERIFIC)
+ else
+ 	$(P) $(CXX) -o libyosys.so -shared -Wl,-soname,libyosys.so $(LINKFLAGS) $^ $(LIBS) $(LIBS_VERIFIC)
+ endif
+--- a/pyosys/__init__.py
++++ b/pyosys/__init__.py
+@@ -1,7 +1,10 @@
+ import os
+ import sys
+ 
+-sys.setdlopenflags(os.RTLD_NOW | os.RTLD_GLOBAL)
++if os.name == "nt":
++    _dll_dir = os.add_dll_directory(os.path.join(sys.prefix, "Library", "bin"))
++else:
++    sys.setdlopenflags(os.RTLD_NOW | os.RTLD_GLOBAL)
+ 
+ __dir__ = os.path.abspath(os.path.dirname(__file__))
+ sys._pyosys_dir = os.path.abspath(__dir__)
+--- a/passes/cmds/plugin.cc
++++ b/passes/cmds/plugin.cc
+@@ -83,8 +83,8 @@
+ 		// Check if we're loading a python script
+ 		if (full_path.extension() == ".py") {
+ 			#ifdef YOSYS_ENABLE_PYTHON
+-				fs::path plugin_python_path = full_path.parent_path();
+-				fs::path basename = full_path.stem();
++				auto plugin_python_path = full_path.parent_path().u8string();
++				auto basename = full_path.stem().u8string();
+ 
+ 				py::object sys = py::module_::import("sys");
+ 				sys.attr("path").attr("insert")(0, py::str(plugin_python_path.c_str()));
