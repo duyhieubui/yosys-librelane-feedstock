@@ -14,7 +14,7 @@ source:
         - pyosys-windows.patch
         - windows-link-response.patch
 build:
-  number: 4
+  number: 5
   skip: not (x86_64 and (linux or win))
 requirements:
   build:
@@ -50,6 +50,7 @@ requirements:
     - tk 8.6.*
     - zlib
   run:
+    - click
     - python ${{ python }}
     - if: linux and match(python, '>=3.15')
       then: libpython

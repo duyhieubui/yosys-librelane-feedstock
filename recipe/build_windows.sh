@@ -52,7 +52,6 @@ PYTHON_CONFIG_FOR_EXE := \$(PYTHON_CONFIG)
 PYTHON_CONFIG_EMBED_AVAILABLE := 0
 PYTHON_DESTDIR := $site_packages
 PYBIND11_INCLUDE := $pybind11_include
-PYTHON := ../../python.exe
 TCL_INCLUDE := $library/include
 TCL_LIBS := $library/lib/tcl86t.lib
 EOF
@@ -65,3 +64,8 @@ make -j"${CPU_COUNT:-2}" OS=MINGW CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw
 
 mv "$site_packages/pyosys/libyosys.so" "$site_packages/pyosys/libyosys.pyd"
 rm "$library/lib/yosys/libyosys.so"
+# The upstream launcher resolves relative shebangs from Library, one level
+# above the script directory. A build-prefix path breaks after installation.
+for tool in yosys-smtbmc yosys-witness; do
+    sed -i '1c #!../python.exe' "$library/bin/$tool-script.py"
+done
